@@ -1,0 +1,118 @@
+
+
+
+<?php
+include "../db/db.php";
+session_start();
+if(!isset($_SESSION['email'])){
+    header("Location: ../auth/login.php");
+    exit();
+}
+
+// Delete product logic (unchanged)
+if (isset($_GET['delete'])) {
+    $id = (int)$_GET['delete'];
+
+    $imgs = $conn->query("SELECT image_path FROM product_images WHERE product_id=$id");
+    while ($img = $imgs->fetch_assoc()) {
+        $filePath = "uploads/products/" . $img['image_path'];
+        if (file_exists($filePath)) {
+            unlink($filePath);
+        }
+    }
+
+    $conn->query("DELETE FROM product_images WHERE product_id=$id");
+    $conn->query("DELETE FROM product_categories WHERE product_id=$id");
+    $conn->query("DELETE FROM products WHERE product_id=$id");
+}
+
+// Pagination settings
+$limit = 10; // products per page
+$page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+if ($page < 1) $page = 1;
+
+// Count total products
+$result_count = $conn->query("SELECT COUNT(*) AS total FROM products");
+$total_products = $result_count->fetch_assoc()['total'];
+$total_pages = ceil($total_products / $limit);
+
+// Calculate offset
+$offset = ($page - 1) * $limit;
+
+// Fetch products for current page
+$products = $conn->query("SELECT * FROM products ORDER BY product_id ASC LIMIT $limit OFFSET $offset");
+
+// Fetch categories (unchanged)
+$categories = $conn->query("SELECT * FROM categories ORDER BY category_id ASC");
+?>
+
+
+
+html page 
+<div style="overflow-x: auto;">
+    <table id="productTable">
+        <tr>
+            <th>S.No</th>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Action</th>
+        </tr>
+        <?php 
+        $sno = $offset + 1; 
+        while ($row = $products->fetch_assoc()) { 
+        ?>
+            <tr>
+                <td><?= $sno++ ?></td>
+                <td><?= htmlspecialchars($row['product_name']) ?></td>
+                <td>₹<?= $row['price'] ?></td>
+                <td class="action"> 
+                    <a href="update_product.php?id=<?= $row['product_id'] ?>">Update</a> |
+                    <a href="view_product.php?id=<?= $row['product_id'] ?>">View</a> |
+                    <a href="?delete=<?= $row['product_id'] ?>" onclick="return confirm('Are you sure to delete this product?')" class="delete">Delete</a>
+                </td>
+            </tr>
+        <?php } ?>
+    </table>
+</div>
+
+<!-- Pagination Links -->
+<div class="pagination" style="margin-top:15px;">
+    <?php if ($page > 1): ?>
+        <a href="?page=<?= $page - 1 ?>" class="page-link">Prev</a>
+    <?php endif; ?>
+
+    <?php for ($i = 1; $i <= $total_pages; $i++): ?>
+        <a href="?page=<?= $i ?>" class="page-link <?= ($i == $page) ? 'active' : '' ?>">
+            <?= $i ?>
+        </a>
+    <?php endfor; ?>
+
+    <?php if ($page < $total_pages): ?>
+        <a href="?page=<?= $page + 1 ?>" class="page-link">Next</a>
+    <?php endif; ?>
+</div>
+
+add_product
+
+
+
+profile 
+<style>
+        .profile-card {
+            width: 400px;
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: Arial, sans-serif;
+        }
+        .products ul {
+            list-style: none;
+            padding: 0;
+        }
+        .products li {
+            background: #f4f4f4;
+            margin-bottom: 5px;
+            padding: 6px;
+            border-radius: 4px;
+        }
+    </style>
