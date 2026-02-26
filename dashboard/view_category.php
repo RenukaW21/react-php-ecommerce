@@ -7,9 +7,9 @@ if (!isset($_SESSION['email'])) {
     exit();
 }
 
-if(!isset($_GET['id']) || (int)$_GET['id'] <=0){
-    die("Invalid category ID");
-}
+// if(!isset($_GET['id']) || (int)$_GET['id'] <=0){
+//     die("Invalid category ID");
+// }
 
 
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;

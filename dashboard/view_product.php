@@ -8,11 +8,11 @@ if (!isset($_SESSION['email'], $_SESSION['user_id'])) {
     exit();
 }
 
-if (!isset($_GET['id']) || (int)$_GET['id'] <= 0) {
-    die("Invalid product ID");
-}
+// if (!isset($_GET['id']) || (int)$_GET['id'] <= 0) {
+//     die("Invalid product ID");
+// }
 
-$product_id = (int)$_GET['id'];
+// $product_id = (int)$_GET['id'];
 $user_id = $_SESSION['user_id'];
 
 $stmt = $conn->prepare(
@@ -203,7 +203,7 @@ $images = $imgStmt->get_result();
             </div>
 
             <div class="center-actions">
-                <a href="update_product.php?id=<?= $id ?>" class="action-btn">Edit Product</a>
+                <a href="update_product.php?id=<?= $product_id ?>" class="action-btn">Edit Product</a>
                 <br>
                 <a href="product.php" class="back-link">← Back to Product List</a>
             </div>

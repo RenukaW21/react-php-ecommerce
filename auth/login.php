@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 include "../db/db.php";
@@ -7,35 +8,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
     $email    = strtolower(trim($_POST['email']));
     $password = $_POST['password'];
 
-    if ($email == "" || $password == "") {
+    if (empty($email) || empty($password)) {
         echo "Email and password required";
         exit();
     }
 
-    $stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
+    $stmt = $conn->prepare("SELECT user_id, name, email, password, role, status FROM users WHERE email = ?");
     $stmt->bind_param("s", $email);
     $stmt->execute();
     $result = $stmt->get_result();
 
     if ($result->num_rows === 1) {
+
         $user = $result->fetch_assoc();
 
-        
+        // ✅ First check if account is active
+        if ($user['status'] !== 'active') {
+            echo "Account is inactive";
+            exit();
+        }
+
+        // ✅ Then verify password
         if (password_verify($password, $user['password'])) {
 
-            $_SESSION['email']   = $user['email'];
             $_SESSION['user_id'] = $user['user_id'];
+            $_SESSION['email']   = $user['email'];
+            $_SESSION['role']    = $user['role'];
 
-            header("Location: ../dashboard/dashboard.php");
+           
+            if ($user['role'] === 'admin') {
+                header("Location: ../dashboard/dashboard.php");
+            } else {
+                echo "Access denied. Only admin allowed.";
+    exit();
+            }
+
             exit();
 
         } else {
             echo "Wrong password";
         }
+
     } else {
         echo "Email not found";
     }
+
+    $stmt->close();
+    $conn->close();
 }
+
+
 ?>
 
 <!DOCTYPE html>
