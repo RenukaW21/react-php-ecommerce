@@ -8,22 +8,26 @@ if (!isset($_SESSION['email'], $_SESSION['user_id'])) {
     exit();
 }
 
-// if (!isset($_GET['id']) || (int)$_GET['id'] <= 0) {
-//     die("Invalid product ID");
-// }
+if (!isset($_GET['id']) || (int)$_GET['id'] <= 0) {
+    die("Invalid product ID");
+}
 
-// $product_id = (int)$_GET['id'];
-$user_id = $_SESSION['user_id'];
+$product_id = (int)$_GET['id'];
+// $user_id = $_SESSION['user_id'];
 
 $stmt = $conn->prepare(
-    "SELECT * FROM products WHERE product_id = ? AND user_id = ?"
+    "SELECT * FROM products WHERE product_id = ?"
 );
-$stmt->bind_param("ii", $product_id, $user_id);
+$stmt->bind_param("i", $product_id);
 $stmt->execute();
 $result = $stmt->get_result();
 
+// if ($result->num_rows === 0) {
+//     die("Access denied");
+// }
+
 if ($result->num_rows === 0) {
-    die("Access denied");
+    die("Product not found");
 }
 
 $product = $result->fetch_assoc();
